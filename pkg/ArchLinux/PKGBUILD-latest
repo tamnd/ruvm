@@ -1,0 +1,27 @@
+pkgname=ruvm-git-latest
+pkgver=0
+pkgrel=1
+pkgdesc="A drop-in replacement for QEMU written in Rust. Same binaries, command line, QMP schema, machine types, disk formats and migration stream as QEMU 11.1, rebuilt without the Big QEMU Lock and with a two-tier JIT that aims at 2x TCG."
+arch=('x86_64')
+license=("GPL-2.0")
+depends=()
+makedepends=('cargo' 'git')
+source=('git+https://github.com/tamnd/ruvm')
+sha256sums=('SKIP')
+options=('!debug')
+
+pkgver() {
+    cd "${srcdir}/ruvm/";
+    git rev-parse --short HEAD;
+}
+
+build() {
+    cd "${srcdir}/ruvm/";
+    cargo build --release --all;
+}
+
+package() {
+    cd "${srcdir}/ruvm/";
+    cargo install --path ./crates/cli --root "${pkgdir}/usr/" --no-track;
+    cargo run -p ruvm-cli -- --list | xargs -I {} ln -s ruvm "${pkgdir}/usr/bin/"{};
+}
